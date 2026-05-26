@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Piedra Papel Tijera</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(135deg, #f7971e, #ffd200, #21d4fd, #b721ff);
+    background-size: 400% 400%;
+    animation: gradMove 8s ease infinite;
+  }
+  @keyframes gradMove {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* CABECERA */
+  header {
+    background: rgba(0,0,0,.25);
+    backdrop-filter: blur(8px);
+    padding: 16px 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 2px solid rgba(255,255,255,.2);
+  }
+  .logo {
+    font-size: 20px; font-weight: 900; color: #fff;
+    text-shadow: 2px 2px 0 rgba(0,0,0,.3);
+    letter-spacing: 1px;
+  }
+  .etiqueta {
+    background: rgba(255,255,255,.25);
+    color: #fff; font-size: 11px; font-weight: 700;
+    padding: 5px 14px; border-radius: 20px;
+    border: 1.5px solid rgba(255,255,255,.4);
+    letter-spacing: 1px;
+    font-family: 'Fira Code', monospace;
+  }
+
+  /* DISEÑO PRINCIPAL */
+  .principal {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: calc(100vh - 65px);
+    gap: 0;
+  }
+
+  /* PANEL JUEGO */
+  .panel-juego {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 48px 36px;
+    border-right: 2px solid rgba(255,255,255,.2);
+  }
+  .titulo-panel {
+    font-size: 11px; font-weight: 800; color: rgba(255,255,255,.7);
+    letter-spacing: 3px; text-transform: uppercase;
+    margin-bottom: 28px; align-self: flex-start;
+  }
+
+  /* MARCADOR */
+  .fila-marcador { display: flex; gap: 14px; margin-bottom: 32px; }
+  .caja-marcador {
+    background: rgba(255,255,255,.2);
+    backdrop-filter: blur(6px);
+    border: 2px solid rgba(255,255,255,.35);
+    border-radius: 16px; padding: 12px 22px;
+    text-align: center; min-width: 80px;
+  }
+  .caja-marcador .etiq { font-size: 9px; font-weight: 800; color: rgba(255,255,255,.75); margin-bottom: 4px; letter-spacing: 1px; }
+  .caja-marcador .num  { font-size: 26px; font-weight: 900; color: #fff; text-shadow: 1px 1px 0 rgba(0,0,0,.2); }
+
+  /* ARENA */
+  .arena { display: flex; align-items: center; gap: 20px; margin-bottom: 20px; }
+  .lado { text-align: center; }
+  .lado .nombre { font-size: 10px; font-weight: 800; color: rgba(255,255,255,.75); margin-bottom: 8px; letter-spacing: 1px; }
+  .lado .emoji  { font-size: 58px; display: block; min-width: 90px; filter: drop-shadow(0 4px 8px rgba(0,0,0,.25)); }
+  .vs { font-size: 16px; font-weight: 900; color: #fff; background: rgba(0,0,0,.25); padding: 8px 14px; border-radius: 50%; }
+
+  /* RESULTADO */
+  .resultado {
+    font-size: 15px; font-weight: 900; min-height: 26px;
+    margin-bottom: 28px; text-align: center;
+    color: #fff; text-shadow: 1px 1px 0 rgba(0,0,0,.3);
+    letter-spacing: 1px;
+  }
+  .resultado.gano  { color: #ffff00; text-shadow: 0 0 10px #ffcc00, 1px 1px 0 rgba(0,0,0,.3); }
+  .resultado.perdio { color: #ff6b6b; text-shadow: 0 0 10px #ff0000, 1px 1px 0 rgba(0,0,0,.3); }
+  .resultado.empate { color: #fff; }
+
+  /* BOTONES */
+  .botones { display: flex; gap: 14px; margin-bottom: 20px; }
+  .btn-opcion {
+    font-size: 32px; width: 76px; height: 76px;
+    border-radius: 20px;
+    border: 3px solid rgba(255,255,255,.4);
+    background: rgba(255,255,255,.2);
+    backdrop-filter: blur(6px);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform .12s, border-color .12s, background .12s;
+    box-shadow: 0 4px 16px rgba(0,0,0,.15);
+  }
+  .btn-opcion:hover { transform: scale(1.12) rotate(-4deg); background: rgba(255,255,255,.35); border-color: #fff; }
+  .btn-opcion:active { transform: scale(.94); }
+  .btn-opcion.elegido { border-color: #ffff00; box-shadow: 0 0 18px #ffcc00; background: rgba(255,255,0,.2); }
+
+  .pista { font-size: 10px; font-weight: 700; color: rgba(255,255,255,.6); text-align: center; line-height: 2; }
+
+  /* PANEL CÓDIGO */
+  .panel-codigo {
+    display: flex; flex-direction: column;
+    padding: 40px 36px; overflow-y: auto;
+  }
+  .cabecera-codigo {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .titulo-codigo { font-size: 11px; font-weight: 800; color: rgba(255,255,255,.8); letter-spacing: 2px; }
+  .btn-copiar-hidden {
+    font-family: 'Fira Code', monospace;
+    font-size: 11px; font-weight: 600;
+    padding: 8px 18px; border-radius: 10px;
+    border: 2px solid rgba(255,255,255,.4);
+    background: rgba(255,255,255,.2);
+    color: #fff; cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: background .15s, border-color .15s;
+  }
+  .btn-copiar:hover { background: rgba(255,255,255,.35); border-color: #fff; }
+  .btn-copiar.copiado { border-color: #ffff00; color: #ffff00; }
+
+  .bloque-codigo {
+    background: rgba(0,0,0,.55);
+    backdrop-filter: blur(12px);
+    border: 2px solid rgba(255,255,255,.15);
+    border-radius: 16px; overflow: hidden; flex: 1;
+    box-shadow: 0 8px 32px rgba(0,0,0,.25);
+  }
+  .barra-ventana {
+    display: flex; align-items: center; gap: 7px;
+    padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,.1);
+    background: rgba(0,0,0,.3);
+  }
+  .punto { width: 10px; height: 10px; border-radius: 50%; }
+  .punto-r { background: #ff5f57; } .punto-a { background: #ffbd2e; } .punto-v { background: #28ca41; }
+  .nombre-archivo { font-family: 'Fira Code', monospace; font-size: 12px; color: rgba(255,255,255,.4); margin-left: 6px; }
+
+  pre {
+    padding: 20px 22px;
+    font-family: 'Fira Code', monospace;
+    font-size: 13px; line-height: 1.85;
+    overflow-x: auto; tab-size: 4;
+    color: #cdd6f4;
+  }
+  .kw  { color: #cba6f7; }
+  .fn  { color: #89dceb; }
+  .st  { color: #f9e2af; }
+  .cm  { color: #585b70; font-style: italic; }
+  .nu  { color: #fab387; }
+
+  @media (max-width: 800px) {
+    .principal { grid-template-columns: 1fr; }
+    .panel-juego { border-right: none; border-bottom: 2px solid rgba(255,255,255,.2); }
+    header { padding: 14px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🪨 📄 ✂️ &nbsp; Piedra Papel Tijera</div>
+  <div class="etiqueta">python · consola</div>
+</header>
+
+<div class="principal">
+
+  <!-- JUEGO -->
+  <div class="panel-juego">
+    <div class="titulo-panel">// Juego en vivo //</div>
+
+    <div class="fila-marcador">
+      <div class="caja-marcador"><div class="etiq">TÚ</div><div class="num" id="sp">0</div></div>
+      <div class="caja-marcador"><div class="etiq">EMPATES</div><div class="num" id="st">0</div></div>
+      <div class="caja-marcador"><div class="etiq">CPU</div><div class="num" id="sc">0</div></div>
+    </div>
+
+    <div class="arena">
+      <div class="lado">
+        <div class="nombre">TÚ</div>
+        <span class="emoji" id="e-jugador">❓</span>
+      </div>
+      <div class="vs">VS</div>
+      <div class="lado">
+        <div class="nombre">CPU</div>
+        <span class="emoji" id="e-cpu">❓</span>
+      </div>
+    </div>
+
+    <div class="resultado" id="resultado">¡Elige tu jugada! 👇</div>
+
+    <div class="botones">
+      <button class="btn-opcion" id="b-piedra" onclick="jugar('piedra')" title="Piedra">🪨</button>
+      <button class="btn-opcion" id="b-papel"  onclick="jugar('papel')"  title="Papel">📄</button>
+      <button class="btn-opcion" id="b-tijera" onclick="jugar('tijera')" title="Tijera">✂️</button>
+    </div>
+
+    <div class="pista">
+      🪨 Piedra vence a ✂️ Tijera<br>
+      📄 Papel vence a 🪨 Piedra<br>
+      ✂️ Tijera vence a 📄 Papel
+    </div>
+  </div>
+
+  <!-- CÓDIGO -->
+  <div class="panel-codigo">
+    <div class="cabecera-codigo">
+      <div class="titulo-codigo">// Código del juego //</div>
+    </div>
+    <div class="bloque-codigo">
+      <div class="barra-ventana">
+        <div class="punto punto-r"></div>
+        <div class="punto punto-a"></div>
+        <div class="punto punto-v"></div>
+        <span class="nombre-archivo">juego.py</span>
+      </div>
+      <pre><span class="kw">import</span> random
+
+opciones = [<span class="st">"piedra"</span>, <span class="st">"papel"</span>, <span class="st">"tijera"</span>]
+
+jugador = input(<span class="st">"Elige (piedra/papel/tijera): "</span>).strip().lower()
+
+
+cpu = random.choice(opciones)
+
+print(<span class="st">f"La CPU eligió: {cpu}"</span>)
+
+<span class="kw">if</span> jugador == cpu:
+    print(<span class="st">"¡Empate! 🤝"</span>)
+
+<span class="kw">elif</span> (jugador == <span class="st">"piedra"</span> <span class="kw">and</span> cpu == <span class="st">"tijera"</span>) <span class="kw">or</span> \
+     (jugador == <span class="st">"papel"</span>  <span class="kw">and</span> cpu == <span class="st">"piedra"</span>) <span class="kw">or</span> \
+     (jugador == <span class="st">"tijera"</span> <span class="kw">and</span> cpu == <span class="st">"papel"</span>):
+    print(<span class="st">"¡Ganaste! 🎉"</span>)
+
+<span class="kw">else</span>:
+    print(<span class="st">"¡Perdiste! 😅"</span>)</pre>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const CODIGO = `import random
+
+opciones = ["piedra", "papel", "tijera"]
+
+jugador = input("Elige (piedra/papel/tijera): ")
+
+
+cpu = random.choice(opciones)
+
+print(f"La CPU eligió: {cpu}")
+
+if jugador == cpu:
+    print("¡Empate! 🤝")
+
+elif (jugador == "piedra" and cpu == "tijera") or \\
+     (jugador == "papel"  and cpu == "piedra") or \\
+     (jugador == "tijera" and cpu == "papel"):
+    print("¡Ganaste! 🎉")
+
+else:
+    print("¡Perdiste! 😅")`;
+
+
+const opciones = ['piedra', 'papel', 'tijera'];
+const emojis   = { piedra: '🪨', papel: '📄', tijera: '✂️' };
+let marcador = { jugador: 0, cpu: 0, empate: 0 };
+let ocupado = false;
+
+function jugar(eleccion) {
+  if (ocupado) return;
+  ocupado = true;
+
+  document.querySelectorAll('.btn-opcion').forEach(b => b.classList.remove('elegido'));
+  document.getElementById('b-' + eleccion).classList.add('elegido');
+
+  const eJ  = document.getElementById('e-jugador');
+  const eC  = document.getElementById('e-cpu');
+  const res = document.getElementById('resultado');
+
+  eJ.textContent  = '✊';
+  eC.textContent  = '✊';
+  res.textContent = '...';
+  res.className   = 'resultado';
+
+  let n = 0;
+  const intervalo = setInterval(() => {
+    eC.textContent = emojis[opciones[Math.floor(Math.random() * 3)]];
+    n++;
+    if (n >= 5) {
+      clearInterval(intervalo);
+      const cpu = opciones[Math.floor(Math.random() * 3)];
+      eJ.textContent = emojis[eleccion];
+      eC.textContent = emojis[cpu];
+
+      let mensaje, clase;
+      if (eleccion === cpu) {
+        marcador.empate++;
+        mensaje = '¡Empate! 🤝';
+        clase   = 'empate';
+      } else if (
+        (eleccion === 'piedra' && cpu === 'tijera') ||
+        (eleccion === 'papel'  && cpu === 'piedra') ||
+        (eleccion === 'tijera' && cpu === 'papel')
+      ) {
+        marcador.jugador++;
+        mensaje = '¡Ganaste! 🎉';
+        clase   = 'gano';
+      } else {
+        marcador.cpu++;
+        mensaje = '¡Perdiste! 😅';
+        clase   = 'perdio';
+      }
+
+      res.textContent = mensaje;
+      res.className   = 'resultado ' + clase;
+      document.getElementById('sp').textContent = marcador.jugador;
+      document.getElementById('sc').textContent = marcador.cpu;
+      document.getElementById('st').textContent = marcador.empate;
+      ocupado = false;
+    }
+  }, 110);
+}
+</script>
+</body>
+</html>
